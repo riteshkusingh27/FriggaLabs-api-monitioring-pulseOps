@@ -17,7 +17,7 @@ PulseOps uses a modular monolith. The React frontend will consume REST endpoints
 | `client/index.html`, `client/src/main.jsx`, `client/src/styles.css` | Mount the React shell and apply the baseline Tailwind styles. |
 | `client/vite.config.js` | Configure the React and Tailwind build plugins. |
 | Workspace package manifests | Declare each workspace’s scripts and dependencies. |
-| `demo-api/README.md`, `docs/ai-usage.md` | Record the planned demo scenarios and track real Code0 activities. |
+| `demo-api/README.md`, `docs/AI_USAGE.md` | Record the planned demo scenarios and track the reserved Code0 activities and evidence. |
 
 Express handles HTTP requests. Mongoose manages the database connection and will define the persistence models. Zod validates environment settings. Vitest runs the unit and HTTP tests, and Supertest sends requests to the Express app. React and React DOM render the client. Vite and its React plugin build it. Tailwind CSS and its Vite plugin generate the styles.
 

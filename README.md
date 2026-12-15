@@ -27,4 +27,10 @@ The health endpoint returns HTTP 200 with `{"status":"ok"}` once the API is conn
 
 Phase 1 verification on 15 December 2026 passed all five backend tests and the Vite production build. The Vite development server served the PulseOps page and its React entry. With Docker MongoDB, the same running API returned 200, 503 during the outage, and 200 after recovery. A separate API process launched during the outage exited with code 1 before listening.
 
-See the [architecture notes](docs/architecture.md) for the source layout and the [Code0 log](docs/ai-usage.md) for assessment evidence.
+See the [architecture notes](docs/architecture.md) for the source layout.
+
+## Code0 usage
+
+The five activities reserved for the Code0 VS Code extension cover MongoDB schema design and indexing, asynchronous monitoring engine development, incident detection and recovery, debugging and refactoring, and automated testing and edge-case validation.
+
+The log currently contains zero completed activities. The next handoff is MongoDB schema design and indexing. The AI development log records the milestone, actual prompt, contribution, independent verification, corrections, and outcome for each activity as evidence becomes available. [AI development log](docs/AI_USAGE.md)
