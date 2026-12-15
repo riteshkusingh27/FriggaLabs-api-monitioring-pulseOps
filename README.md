@@ -1,0 +1,30 @@
+# PulseOps
+
+PulseOps is a service reliability and incident monitoring platform for the Frigga Cloud Labs technical assessment. Phase 1 provides the React shell, the Express health endpoint, and a MongoDB connection.
+
+## Local setup
+
+Use Node.js 22.13 or later, npm, and a running Docker Engine with Docker Compose. Run the following commands from the repository root in PowerShell.
+
+```powershell
+npm.cmd ci
+if (-not (Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
+docker compose up -d --wait
+npm.cmd run dev:server
+```
+
+The example configuration uses the local MongoDB container and serves the API on port 3000. In a second terminal, run `npm.cmd run dev:client` and open the URL Vite prints.
+
+## Verify Phase 1
+
+```powershell
+npm.cmd test
+npm.cmd run build
+curl.exe -i http://127.0.0.1:3000/api/health
+```
+
+The health endpoint returns HTTP 200 with `{"status":"ok"}` once the API is connected to MongoDB. With the API still running, stop MongoDB with `docker compose stop mongodb` and repeat the request until it returns HTTP 503 with `{"status":"unavailable"}`. Start MongoDB again with `docker compose up -d --wait` and repeat the request until it returns HTTP 200. Connection state changes can take a few seconds to appear. To verify initial connection failure, stop both processes, then run `npm.cmd start` while MongoDB is stopped and confirm that startup exits with code 1. Restore MongoDB with the same Compose command.
+
+Phase 1 verification on 15 December 2026 passed all five backend tests and the Vite production build. The Vite development server served the PulseOps page and its React entry. With Docker MongoDB, the same running API returned 200, 503 during the outage, and 200 after recovery. A separate API process launched during the outage exited with code 1 before listening.
+
+See the [architecture notes](docs/architecture.md) for the source layout and the [Code0 log](docs/ai-usage.md) for assessment evidence.
