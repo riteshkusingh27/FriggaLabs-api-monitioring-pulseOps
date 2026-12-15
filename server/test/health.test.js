@@ -38,6 +38,7 @@ describe('server configuration', () => {
     expect(loadConfig({ MONGODB_URI: mongodbUri })).toEqual({
       port: 3000,
       mongodbUri,
+      allowedMonitorUrls: [],
     });
   });
 

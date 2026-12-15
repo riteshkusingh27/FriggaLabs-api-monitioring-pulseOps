@@ -2,6 +2,8 @@
 
 PulseOps is a service reliability and incident monitoring platform for the Frigga Cloud Labs technical assessment. Phase 1 provides the React shell, the Express health endpoint, and a MongoDB connection.
 
+The monitor management API supports creating, listing, editing, pausing, resuming, and deleting monitor configurations. [API setup and request examples](docs/monitor-api.md)
+
 ## Local setup
 
 Use Node.js 22.13 or later, npm, and a running Docker Engine with Docker Compose. Run the following commands from the repository root in PowerShell.
@@ -33,4 +35,4 @@ See the [architecture notes](docs/architecture.md) for the source layout.
 
 The five activities reserved for the Code0 VS Code extension cover MongoDB schema design and indexing, asynchronous monitoring engine development, incident detection and recovery, debugging and refactoring, and automated testing and edge-case validation.
 
-The log currently contains zero completed activities. The next handoff is MongoDB schema design and indexing. The AI development log records the milestone, actual prompt, contribution, independent verification, corrections, and outcome for each activity as evidence becomes available. [AI development log](docs/AI_USAGE.md)
+The log currently contains zero verified Code0 activities. The asynchronous monitoring engine is the next handoff, and schema-design evidence is still pending. The AI development log records the milestone, actual prompt, contribution, independent verification, corrections, and outcome for each activity as evidence becomes available. [AI development log](docs/AI_USAGE.md)

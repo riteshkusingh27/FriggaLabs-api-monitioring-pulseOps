@@ -1,6 +1,8 @@
 import express from 'express';
+import { handleError, routeNotFound } from './middleware/errors.js';
+import { createMonitorRouter } from './routes/monitors.js';
 
-export function createApp({ isDatabaseReady }) {
+export function createApp({ isDatabaseReady, allowedMonitorUrls = [] }) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -13,17 +15,9 @@ export function createApp({ isDatabaseReady }) {
     });
   });
 
-  app.use((_request, response) => {
-    response.status(404).json({ error: 'Route not found' });
-  });
-
-  app.use((error, _request, response, next) => {
-    console.error('Request failed:', error.name);
-    if (response.headersSent) {
-      return next(error);
-    }
-    response.status(500).json({ error: 'Internal server error' });
-  });
+  app.use('/api/monitors', createMonitorRouter(allowedMonitorUrls));
+  app.use(routeNotFound);
+  app.use(handleError);
 
   return app;
 }

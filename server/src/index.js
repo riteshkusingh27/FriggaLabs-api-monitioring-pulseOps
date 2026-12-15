@@ -15,7 +15,7 @@ if (config) {
   await startServer(config);
 }
 
-async function startServer({ port, mongodbUri }) {
+async function startServer({ port, mongodbUri, allowedMonitorUrls }) {
   try {
     await connectDatabase(mongodbUri);
   } catch (error) {
@@ -25,7 +25,7 @@ async function startServer({ port, mongodbUri }) {
     return;
   }
 
-  const httpServer = createApp({ isDatabaseReady }).listen(port, '127.0.0.1');
+  const httpServer = createApp({ isDatabaseReady, allowedMonitorUrls }).listen(port, '127.0.0.1');
   try {
     await once(httpServer, 'listening');
   } catch (error) {

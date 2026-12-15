@@ -1,35 +1,36 @@
 import mongoose from 'mongoose';
+import { parseMonitorUrl } from '../monitor-url.js';
 
 const MAX_TIMER_MS = 2_147_483_647;
+export const monitorLimits = {
+  nameLength: 120,
+  urlLength: 2048,
+  descriptionLength: 1000,
+  intervalSeconds: Math.floor(MAX_TIMER_MS / 1000),
+  timeoutMs: MAX_TIMER_MS,
+};
 
 const monitorSchema = new mongoose.Schema({
-  name: { type: String, required: true, trim: true, maxlength: 120 },
+  name: { type: String, required: true, trim: true, maxlength: monitorLimits.nameLength },
   url: {
     type: String,
     required: true,
     trim: true,
-    maxlength: 2048,
+    maxlength: monitorLimits.urlLength,
     validate: {
       validator(value) {
-        if (!/^https?:\/\//i.test(value)) return false;
-
-        try {
-          const url = new URL(value);
-          return Boolean(url.hostname) && !url.username && !url.password;
-        } catch {
-          return false;
-        }
+        return Boolean(parseMonitorUrl(value));
       },
-      message: 'URL must be an absolute HTTP or HTTPS endpoint without credentials.',
+      message: 'URL must be an absolute HTTP or HTTPS endpoint without credentials or a fragment.',
     },
   },
-  description: { type: String, trim: true, maxlength: 1000 },
+  description: { type: String, trim: true, maxlength: monitorLimits.descriptionLength },
   intervalSeconds: {
     type: Number,
     required: true,
     default: 60,
     min: 1,
-    max: Math.floor(MAX_TIMER_MS / 1000),
+    max: monitorLimits.intervalSeconds,
     validate: Number.isSafeInteger,
   },
   timeoutMs: {
@@ -37,7 +38,7 @@ const monitorSchema = new mongoose.Schema({
     required: true,
     default: 5000,
     min: 1,
-    max: MAX_TIMER_MS,
+    max: monitorLimits.timeoutMs,
     validate: Number.isSafeInteger,
   },
   failureThreshold: {
