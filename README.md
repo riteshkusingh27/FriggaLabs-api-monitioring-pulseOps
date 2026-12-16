@@ -1,10 +1,6 @@
 # PulseOps
 
-<<<<<<< HEAD
 **HTTP endpoint monitoring, reliability analytics, and automated incident recovery.**
-=======
-PulseOps is a service reliability and incident monitoring platform . It helps developers see when an HTTP endpoint starts failing, how long the outage lasts, and when it recovers.
->>>>>>> d0428e81704a6d7b70fabee5bf66f881ecfb76b6
 
 PulseOps periodically checks approved HTTP endpoints, tracks uptime and response times, and opens an incident when an endpoint reaches its configured failure threshold. The next successful check resolves the outage. The React dashboard shows current service health, reliability trends, and incident timelines backed by MongoDB.
 
