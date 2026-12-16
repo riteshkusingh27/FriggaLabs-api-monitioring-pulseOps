@@ -1,6 +1,6 @@
 # PulseOps
 
-PulseOps is a service reliability and incident monitoring platform for the **Frigga Cloud Labs Software Developer Intern technical assessment**. It helps developers see when an HTTP endpoint starts failing, how long the outage lasts, and when it recovers.
+PulseOps is a service reliability and incident monitoring platform . It helps developers see when an HTTP endpoint starts failing, how long the outage lasts, and when it recovers.
 
 [Features](#features) · [Run locally](#run-locally) · [Demo](#demo) · [Verification](#verification) · [Limitations and submission status](#limitations-and-submission-status)
 
