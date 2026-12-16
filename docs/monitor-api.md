@@ -8,7 +8,7 @@ Set `MONITOR_ALLOWED_URLS` in `server/.env` to a JSON array of exact URLs and re
 MONITOR_ALLOWED_URLS='["https://status.example.com/health","http://127.0.0.1:4000/health"]'
 ```
 
-The allowlist compares canonical URLs, including the port, path, and query string. Public targets use HTTP or HTTPS and DNS hostnames. The fixed demo URL in the example is the only loopback exception, and it requires an explicit entry. A create, URL update, or resume request for an unapproved target receives HTTP 403. Monitor management sends no outbound probes.
+The allowlist compares canonical URLs, including the port, path, and query string. Public targets use HTTP or HTTPS and DNS hostnames. The loopback exceptions are `http://127.0.0.1:4000/health` and its numbered paths `/health/01` through `/health/49`. Each requires an explicit entry. A create, URL update, or resume request for an unapproved target receives HTTP 403. Monitor management sends no outbound probes.
 
 The worker rechecks the current allowlist before each probe. Its dispatcher validates all resolved addresses for public names and passes the validated addresses directly to the connector. Fetch uses manual redirect handling and records any 3xx response as an HTTP failure. [Monitoring engine details](monitoring-engine.md)
 

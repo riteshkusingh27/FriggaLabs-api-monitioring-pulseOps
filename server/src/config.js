@@ -4,7 +4,7 @@ import { monitorUrlSchema } from './validators/monitor.js';
 
 const approvedUrlsSchema = z.array(monitorUrlSchema).refine(
   (urls) => urls.every((url) => isSupportedMonitorTarget(new URL(url))),
-  'Use supported public endpoints or the fixed local demo endpoint.',
+  'Use supported public URLs or the fixed local demo health paths.',
 );
 
 const approvedUrlsFromEnv = z.string().transform((value, context) => {

@@ -1,6 +1,6 @@
 import { isIP } from 'node:net';
 
-const LOCAL_DEMO_URL = 'http://127.0.0.1:4000/health';
+const LOCAL_DEMO_URL = /^http:\/\/127\.0\.0\.1:4000\/health(?:\/(?:0[1-9]|[1-4]\d))?$/;
 const INTERNAL_SUFFIXES = [
   '.localhost', '.local', '.internal', '.localdomain', '.lan', '.home.arpa', '.onion',
 ];
@@ -17,7 +17,7 @@ export function parseMonitorUrl(value) {
 }
 
 export function isSupportedMonitorTarget(url) {
-  if (url.href === LOCAL_DEMO_URL) return true;
+  if (LOCAL_DEMO_URL.test(url.href)) return true;
 
   const hostname = url.hostname;
   return hostname.length <= 253

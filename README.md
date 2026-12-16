@@ -1,44 +1,151 @@
 # PulseOps
 
-PulseOps is a service reliability and incident monitoring platform for the Frigga Cloud Labs technical assessment. Phase 1 provides the React shell, the Express health endpoint, and a MongoDB connection.
+**Service reliability and incident monitoring for the Frigga Cloud Labs technical assessment.**
 
-The monitor management API supports creating, listing, editing, pausing, resuming, and deleting monitor configurations. [API setup and request examples](docs/monitor-api.md)
+PulseOps checks approved HTTP endpoints, records their availability and response times, and opens an incident when a service reaches its configured failure threshold. It resolves the incident on the next successful check. The React dashboard shows current service health, historical reliability, and incident timelines from MongoDB.
 
-The background worker probes approved endpoints and records results in MongoDB. The standalone demo API can simulate a healthy endpoint, HTTP 503, and a timeout. [Worker setup and verification](docs/monitoring-engine.md)
+[Run locally](#run-locally) · [Try the outage demo](#demonstrate-an-outage-and-recovery) · [API and metrics](#api-and-reliability-metrics)
 
-PulseOps opens an incident when the configured failure threshold is reached and automatically resolves it on recovery. [Incident and check history API](docs/incident-api.md)
+![PulseOps overview with live demo monitor counts, a response-time chart, uptime, and incident metrics](docs/screenshots/dashboard-overview.png)
 
-The React dashboard provides monitor management, reliability analytics, incident history, and a development demo playground. [Dashboard startup, metrics, and verification](docs/dashboard.md)
+## What you can do
 
-## Local setup
+- Register, search, filter, edit, pause, resume, and delete monitors. Run a check manually from the dashboard.
+- Configure each monitor's check interval, request timeout, and consecutive-failure threshold.
+- Review uptime, average and P95 latency, and availability history over 24-hour, 7-day, or 30-day windows. Inspect recent checks and incident history for each service.
+- Use the local Demo Playground to produce an HTTP 503 or a timeout and watch the worker record the outage and recovery.
 
-Use Node.js 22.13 or later, npm, and a running Docker Engine with Docker Compose. Run the following commands from the repository root in PowerShell.
+![PulseOps monitor details showing endpoint settings, availability history, latency, and recent checks](docs/screenshots/monitor-details.png)
+
+The screenshots show the running dashboard with data collected from the local demo API.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["React dashboard"] --> API["Express API"]
+    API --> DB[("MongoDB")]
+    API -->|"Starts and triggers checks"| Worker["Monitoring worker"]
+    Worker -->|"HTTP GET"| Targets["Approved endpoints, including the demo API"]
+    Worker -->|"Stores observations and incident events"| DB
+```
+
+The backend is a Node.js modular monolith. Express serves the API and starts one background worker, which keeps checking endpoints while the browser is closed. Scheduled and manual checks share a concurrency limit and a per-monitor lock. The worker validates approved URLs and connection addresses and disables automatic redirects. Incident history is reconstructed from opening and recovery events in the health check collection.
+
+| Path | Responsibility |
+| --- | --- |
+| `client/` | React, Vite, Tailwind CSS, React Router, TanStack Query, and Recharts |
+| `server/` | Express, Zod validation, Mongoose models, monitoring worker, and tests |
+| `demo-api/` | Local Express service with healthy, unavailable, and slow response modes |
+| `docs/` | Architecture, API references, verification instructions, and AI development log |
+| `compose.yaml` | MongoDB 8 with a named volume and a loopback port binding |
+
+## Run locally
+
+Use **Node.js 22.13 or later**, **npm**, and a running **Docker Engine** with **Docker Compose**. The commands below use PowerShell and run from the repository root. On macOS or Linux, use `npm` in place of `npm.cmd`.
+
+### 1. Install packages and copy the environment templates
 
 ```powershell
 npm.cmd ci
 if (-not (Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
-docker compose up -d --wait
-npm.cmd run dev:server
+if (-not (Test-Path client/.env)) { Copy-Item client/.env.example client/.env }
 ```
 
-The example configuration uses the local MongoDB container and serves the API on port 3000. In a second terminal, run `npm.cmd run dev:client` and open the URL Vite prints.
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `server/.env` · `PORT` | `3000` | Local Express API port |
+| `server/.env` · `MONGODB_URI` | `mongodb://127.0.0.1:27017/pulseops` | Database connection |
+| `server/.env` · `MONITOR_ALLOWED_URLS` | `[]` | JSON array of exact URLs that can be monitored |
+| `server/.env` · `MONITOR_CONCURRENCY` | `5` | Maximum simultaneous monitoring jobs |
+| `server/.env` · `MONITOR_POLL_MS` | `1000` | Worker polling interval in milliseconds |
+| `client/.env` · `VITE_API_BASE_URL` | `/api` | API path used by the dashboard |
+| `client/.env` · `PULSEOPS_API_PROXY_TARGET` | `http://127.0.0.1:3000` | Backend target for the Vite development proxy |
 
-## Verify Phase 1
+To try the demo, add its exact health URL to the array in `server/.env` before starting the backend. Keep any existing approved URLs in the same array.
+
+```dotenv
+MONITOR_ALLOWED_URLS='["http://127.0.0.1:4000/health"]'
+```
+
+### 2. Start MongoDB with Docker
+
+Docker runs MongoDB. The backend, frontend, and optional demo service run as local Node.js processes.
+
+```powershell
+docker compose up -d mongodb
+docker compose exec -T mongodb mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'
+```
+
+Continue when the ping returns `ok: 1`. The Compose configuration publishes MongoDB to `127.0.0.1:27017` and stores its data in a named volume. To stop MongoDB while retaining the data, run `docker compose stop mongodb`.
+
+#### Start MongoDB with `docker run`
+
+For a standalone MongoDB container, start it with port `27017` available. The same `MONGODB_URI` works with this setup.
+
+```powershell
+docker run -d --name pulseops-mongodb -p 127.0.0.1:27017:27017 -v pulseops-mongodb-data:/data/db mongo:8
+docker exec pulseops-mongodb mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'
+```
+
+Use `docker stop pulseops-mongodb` to stop the container and `docker start pulseops-mongodb` to resume it later.
+
+### 3. Start the application
+
+Open a separate terminal for each command and run it from the repository root.
+
+| Service | Command | Local address |
+| --- | --- | --- |
+| Backend and worker | `npm.cmd run dev:server` | [API health check](http://127.0.0.1:3000/api/health) |
+| React dashboard | `npm.cmd run dev:client` | [PulseOps dashboard](http://127.0.0.1:5173/) |
+| Optional demo API | `npm.cmd run dev:demo` | [Demo endpoint](http://127.0.0.1:4000/health) |
+
+The API health check returns `{"status":"ok"}` when MongoDB is connected. Use the URL printed by Vite if it selects a different frontend port.
+
+## Demonstrate an outage and recovery
+
+1. In **Monitors**, register `http://127.0.0.1:4000/health` with a **5-second interval**, **1,500 ms timeout**, and **failure threshold of 1**.
+2. Wait for a successful check or click **Run check**. The monitor should become **Operational**.
+3. In **Demo Playground**, select **HTTP 503**. The endpoint returns Service Unavailable, the worker records a failed check, and **Incidents** shows an open outage. For a timeout demonstration, select **Timeout**. The endpoint delays its response by eight seconds, beyond the configured 1,500 ms timeout.
+4. Select **Healthy**. The next successful check returns the monitor to **Operational** and resolves the same incident, including its duration.
+
+The local demo also serves `/health/01` through `/health/49`. Each URL requires an explicit allowlist entry. All demo paths share one mode. [Demo API modes and controls](demo-api/README.md)
+
+## API and reliability metrics
+
+| Endpoint | What it returns or does |
+| --- | --- |
+| `GET /api/dashboard?range=24h` | Service counts, reliability metrics, incident summary, and chart data |
+| `GET /api/monitors` · `POST /api/monitors` | Search and list monitors, or register a monitor |
+| `GET /api/monitors/:id` · `PATCH /api/monitors/:id` · `DELETE /api/monitors/:id` | Read, update, or delete a monitor |
+| `PATCH /api/monitors/:id/status` · `POST /api/monitors/:id/check` | Pause or resume monitoring, or run a manual check |
+| `GET /api/monitors/:id/metrics` · `GET /api/monitors/:id/checks` | Per-monitor analytics and recorded observations |
+| `GET /api/incidents` · `GET /api/incidents/:id` · `GET /api/monitors/:id/incidents` | Global incident history, incident details, and per-monitor incidents |
+
+Uptime is successful checks divided by all recorded checks in the selected window. Average latency and P95 use successful checks, and P95 is the exact nearest-rank percentile. Mean time to resolve uses incident durations for recoveries recorded in the window. Unavailable metrics are returned as `null`. [Analytics contract](docs/dashboard.md)
+
+## Test and build
 
 ```powershell
 npm.cmd test
 npm.cmd run build
-curl.exe -i http://127.0.0.1:3000/api/health
 ```
 
-The health endpoint returns HTTP 200 with `{"status":"ok"}` once the API is connected to MongoDB. With the API still running, stop MongoDB with `docker compose stop mongodb` and repeat the request until it returns HTTP 503 with `{"status":"unavailable"}`. Start MongoDB again with `docker compose up -d --wait` and repeat the request until it returns HTTP 200. Connection state changes can take a few seconds to appear. To verify initial connection failure, stop both processes, then run `npm.cmd start` while MongoDB is stopped and confirm that startup exits with code 1. Restore MongoDB with the same Compose command.
+To include the MongoDB-backed integration tests, start MongoDB and leave port `4000` free for the test fixture. The fixture uses temporary databases.
 
-Phase 1 verification on 15 December 2026 passed all five backend tests and the Vite production build. The Vite development server served the PulseOps page and its React entry. With Docker MongoDB, the same running API returned 200, 503 during the outage, and 200 after recovery. A separate API process launched during the outage exited with code 1 before listening.
+```powershell
+$env:PULSEOPS_TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017'
+npm.cmd exec --workspace server -- vitest run --testTimeout=15000 --maxWorkers=2
+Remove-Item Env:PULSEOPS_TEST_MONGODB_URI
+```
 
-See the [architecture notes](docs/architecture.md) for the source layout.
+## Assignment documentation
 
-## Code0 usage
+- [Architecture](docs/architecture.md)
+- [Monitor management API](docs/monitor-api.md)
+- [Monitoring engine](docs/monitoring-engine.md)
+- [Incident detection and history](docs/incident-api.md)
+- [Dashboard and analytics](docs/dashboard.md)
+- [AI development and Code0 evidence](docs/AI_USAGE.md)
 
-The five activities reserved for the Code0 VS Code extension cover MongoDB schema design and indexing, asynchronous monitoring engine development, incident detection and recovery, debugging and refactoring, and automated testing and edge-case validation.
-
-The log currently contains zero verified Code0 activities. Debugging and refactoring is the next handoff. The AI development log records the milestone, actual prompt, contribution, independent verification, corrections, and outcome for each activity as evidence becomes available. [AI development log](docs/AI_USAGE.md)
+**Code0 evidence status** is pending. The AI development log records the Codex-assisted implementation and the activities reserved for the assignment's Code0 requirements.

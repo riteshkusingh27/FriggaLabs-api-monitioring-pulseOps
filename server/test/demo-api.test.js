@@ -20,3 +20,13 @@ it('exposes mode controls only when explicitly enabled', async () => {
   await demo.post('/mode').send({ mode: 'unavailable' }).expect(404);
   await demo.get('/health').expect(200);
 });
+
+it('serves numbered demo endpoints with the same mode as the base endpoint', async () => {
+  const demo = request(createDemoApp({ allowModeChanges: true }));
+  await demo.get('/health/01').expect(200);
+  await demo.get('/health/49').expect(200);
+  await demo.get('/health/00').expect(404);
+  await demo.get('/health/50').expect(404);
+  await demo.post('/mode').send({ mode: 'unavailable' }).expect(200);
+  await demo.get('/health/01').expect(503);
+});

@@ -20,7 +20,7 @@ export function Demo() {
   });
   return (
     <>
-      <PageHeader title="Demo Playground" description="Change the local demo response and observe what the worker records." />
+      <PageHeader title="Demo Playground" description="Change the response for all local demo endpoints and observe what the worker records." />
       <Panel title="Local demo service" description="Development environment">
         <div className="demo-connection"><FlaskConical size={18} /><code>http://127.0.0.1:4000/health</code>
           <Link className="text-link" to="/monitors?new=1">Register monitor</Link>

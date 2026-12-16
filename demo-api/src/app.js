@@ -18,7 +18,7 @@ export function createDemoApp({ slowResponseMs = 8000, allowModeChanges = false 
     });
   }
 
-  app.get('/health', (_request, response) => {
+  app.get(/^\/health(?:\/(?:0[1-9]|[1-4]\d))?$/, (_request, response) => {
     if (mode === 'unavailable') {
       return response.status(503).json({ status: 'unavailable' });
     }
