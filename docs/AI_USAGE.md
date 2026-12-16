@@ -2,7 +2,7 @@
 
 Frigga Cloud Labs requires the Code0 VS Code extension for this assessment. The five activities below are reserved for the developer to perform independently in Code0. Pause at each milestone before starting the reserved work and resume after the developer provides the result or confirms the handoff is complete.
 
-No Code0 sessions have been documented. Codex implemented the Phase 1 scaffold and the monitor management API. At the developer's request, Codex also implemented the database models while Code0 was unavailable.
+No Code0 sessions have been documented. Codex implemented the Phase 1 scaffold, monitor management API, worker, demo API, and dashboard analytics and interface. At the developer's request, Codex also implemented the database models while Code0 was unavailable.
 
 For each activity, enter the prompt as submitted and summarize what Code0 actually contributed. Record independent checks with commands or manual steps, expected and observed results, and any supporting evidence. Describe corrections made after review and the final disposition of the contribution. Leave fields pending until the corresponding evidence is available.
 
@@ -18,7 +18,7 @@ For each activity, enter the prompt as submitted and summarize what Code0 actual
 
 ## 2. Asynchronous monitoring engine development
 
-**Current handoff.** Pause before developing the scheduler and HTTP check worker.
+**Code0 evidence pending.** The scheduler and HTTP check worker were implemented in Codex.
 
 - **Actual prompt** — Pending.
 - **AI contribution** — Pending.
@@ -28,7 +28,7 @@ For each activity, enter the prompt as submitted and summarize what Code0 actual
 
 ## 3. Incident detection and recovery logic
 
-**Handoff.** Pause once the worker can persist check outcomes, before implementing incident opening, deduplication, and automatic resolution.
+**Code0 evidence pending.** Codex implemented incident opening, deduplication, and automatic resolution.
 
 - **Actual prompt** — Pending.
 - **AI contribution** — Pending.
@@ -38,7 +38,7 @@ For each activity, enter the prompt as submitted and summarize what Code0 actual
 
 ## 4. Debugging and code refactoring
 
-**Handoff.** Pause once the worker and incident lifecycle can be exercised against the demo API. Bring Code0 a reproducible issue or a concrete refactoring target from that exercise.
+**Current handoff.** Bring Code0 a reproducible issue or a concrete refactoring target from exercising the worker and incident lifecycle against the demo API.
 
 - **Actual prompt** — Pending.
 - **AI contribution** — Pending.

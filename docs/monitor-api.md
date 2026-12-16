@@ -10,7 +10,7 @@ MONITOR_ALLOWED_URLS='["https://status.example.com/health","http://127.0.0.1:400
 
 The allowlist compares canonical URLs, including the port, path, and query string. Public targets use HTTP or HTTPS and DNS hostnames. The fixed demo URL in the example is the only loopback exception, and it requires an explicit entry. A create, URL update, or resume request for an unapproved target receives HTTP 403. Monitor management sends no outbound probes.
 
-When the worker is added, it must recheck the current allowlist before each probe. For public names, validate every resolved address and pin the connection to an approved public address so a second lookup cannot change the target. Reject private and special-use addresses. Disable automatic HTTP redirects with `redirect: 'manual'` when using Fetch, treat 3xx as failed checks, and never request their redirect destinations.
+The worker rechecks the current allowlist before each probe. Its dispatcher validates all resolved addresses for public names and passes the validated addresses directly to the connector. Fetch uses manual redirect handling and records any 3xx response as an HTTP failure. [Monitoring engine details](monitoring-engine.md)
 
 ## Endpoints
 

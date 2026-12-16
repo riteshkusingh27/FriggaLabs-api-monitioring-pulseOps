@@ -26,3 +26,8 @@ export function isSupportedMonitorTarget(url) {
     && hostname.split('.').every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
     && !INTERNAL_SUFFIXES.some((suffix) => hostname.endsWith(suffix));
 }
+
+export function getApprovedMonitorUrl(value, allowedUrls) {
+  const url = parseMonitorUrl(value);
+  return url && isSupportedMonitorTarget(url) && allowedUrls.has(url.href) ? url : null;
+}

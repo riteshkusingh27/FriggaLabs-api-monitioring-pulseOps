@@ -39,6 +39,8 @@ describe('server configuration', () => {
       port: 3000,
       mongodbUri,
       allowedMonitorUrls: [],
+      monitorConcurrency: 5,
+      monitorPollMs: 1000,
     });
   });
 

@@ -1,13 +1,14 @@
 {
   "name": "pulseops",
   "private": true,
-  "workspaces": ["client", "server"],
+  "workspaces": ["client", "server", "demo-api"],
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
     "dev:client": "npm run dev --workspace client",
     "dev:server": "npm run dev --workspace server",
+    "dev:demo": "npm run dev --workspace demo-api",
     "start": "npm start --workspace server",
     "test": "npm test --workspace server",
     "build": "npm run build --workspace client"

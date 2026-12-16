@@ -17,7 +17,7 @@ PulseOps uses a modular monolith. The React frontend will consume REST endpoints
 | `client/index.html`, `client/src/main.jsx`, `client/src/styles.css` | Mount the React shell and apply the baseline Tailwind styles. |
 | `client/vite.config.js` | Configure the React and Tailwind build plugins. |
 | Workspace package manifests | Declare each workspace’s scripts and dependencies. |
-| `demo-api/README.md`, `docs/AI_USAGE.md` | Record the planned demo scenarios and track the reserved Code0 activities and evidence. |
+| `demo-api/README.md`, `docs/AI_USAGE.md` | Describe the demo scenarios and track the reserved Code0 activities and evidence. |
 
 Express handles HTTP requests. Mongoose manages the database connection and will define the persistence models. Zod validates environment settings. Vitest runs the unit and HTTP tests, and Supertest sends requests to the Express app. React and React DOM render the client. Vite and its React plugin build it. Tailwind CSS and its Vite plugin generate the styles.
 
@@ -27,8 +27,14 @@ Express routes delegate to controllers for Zod validation and response formattin
 
 Health checks remain in a separate collection, linked by monitor ObjectId and indexed by monitor and descending check time. Deleting a monitor removes its configuration and preserves its checks.
 
-## Next phases
+## Monitoring worker
 
-1. Add the worker with bounded concurrency and one active check per monitor. Enforce the allowlist and destination policy before probes, disable redirects, and store actual checks.
-2. Use the configured failure threshold, which defaults to three, to open one incident per outage. Resolve the incident on the next successful check.
-3. Add Recharts and the dashboard once the worker has stored real check history. Build the standalone demo API so success, failure, and timeout behavior can be exercised on demand.
+The worker runs inside the backend process and shares one concurrency limit across scheduled and manual requests. It uses native Fetch and an Undici dispatcher for connection-time DNS validation. A separate Express demo service exposes controlled health modes. [Worker architecture and local verification](monitoring-engine.md)
+
+## Incident detection
+
+The worker applies a pure state transition to the latest persisted observation and the current check result. Health checks carry OPEN and RECOVER events, and read endpoints pair those events by the opening check ID. [Incident model and API](incident-api.md)
+
+## Dashboard and analytics
+
+The dashboard reads Express APIs through a shared fetch client. React Router separates the pages, TanStack Query handles polling and invalidation, and Recharts renders aggregated MongoDB history. Manual checks enter the same worker as scheduled checks. The demo controls are available through the Vite development proxy. [Dashboard setup and metric definitions](dashboard.md)

@@ -69,14 +69,18 @@ describe('monitor management', () => {
 
   it('pauses a monitor and resumes it only with its approved URL', async () => {
     vi.spyOn(Monitor, 'findByIdAndUpdate').mockReturnValue(lean({ ...monitor, enabled: false }));
-    vi.spyOn(Monitor, 'findById').mockReturnValue(lean({ url }));
+    vi.spyOn(Monitor, 'findById').mockReturnValue(lean({ ...monitor, enabled: false }));
     const resume = vi.spyOn(Monitor, 'findOneAndUpdate').mockReturnValue(lean(monitor));
 
     await request(app).patch(`${detailPath}/status`).send({ enabled: false })
       .expect(200, { data: { ...monitor, enabled: false } });
     await request(app).patch(`${detailPath}/status`).send({ enabled: true })
       .expect(200, { data: monitor });
-    expect(resume).toHaveBeenCalledWith({ _id: monitorId, url }, { $set: { enabled: true } }, expect.any(Object));
+    expect(resume).toHaveBeenCalledWith(
+      { _id: monitorId, url, enabled: false },
+      { $set: { enabled: true, nextCheckAt: expect.any(Date) } },
+      expect.any(Object),
+    );
   });
 
   it('deletes a monitor and returns 404 on a repeat request', async () => {

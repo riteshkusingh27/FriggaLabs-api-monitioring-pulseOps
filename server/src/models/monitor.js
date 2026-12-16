@@ -49,6 +49,14 @@ const monitorSchema = new mongoose.Schema({
     validate: Number.isSafeInteger,
   },
   enabled: { type: Boolean, required: true, default: true },
+  nextCheckAt: {
+    type: Date,
+    default() {
+      return this.enabled ? new Date() : undefined;
+    },
+  },
 }, { timestamps: true });
+
+monitorSchema.index({ enabled: 1, nextCheckAt: 1, _id: 1 });
 
 export const Monitor = mongoose.model('Monitor', monitorSchema);

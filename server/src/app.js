@@ -1,8 +1,10 @@
 import express from 'express';
+import { dashboard } from './controllers/analytics.js';
 import { handleError, routeNotFound } from './middleware/errors.js';
+import { incidentRouter } from './routes/incidents.js';
 import { createMonitorRouter } from './routes/monitors.js';
 
-export function createApp({ isDatabaseReady, allowedMonitorUrls = [] }) {
+export function createApp({ isDatabaseReady, allowedMonitorUrls = [], checkNow }) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -15,7 +17,9 @@ export function createApp({ isDatabaseReady, allowedMonitorUrls = [] }) {
     });
   });
 
-  app.use('/api/monitors', createMonitorRouter(allowedMonitorUrls));
+  app.get('/api/dashboard', dashboard);
+  app.use('/api/monitors', createMonitorRouter(allowedMonitorUrls, checkNow));
+  app.use('/api/incidents', incidentRouter);
   app.use(routeNotFound);
   app.use(handleError);
 

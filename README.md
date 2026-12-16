@@ -4,6 +4,12 @@ PulseOps is a service reliability and incident monitoring platform for the Frigg
 
 The monitor management API supports creating, listing, editing, pausing, resuming, and deleting monitor configurations. [API setup and request examples](docs/monitor-api.md)
 
+The background worker probes approved endpoints and records results in MongoDB. The standalone demo API can simulate a healthy endpoint, HTTP 503, and a timeout. [Worker setup and verification](docs/monitoring-engine.md)
+
+PulseOps opens an incident when the configured failure threshold is reached and automatically resolves it on recovery. [Incident and check history API](docs/incident-api.md)
+
+The React dashboard provides monitor management, reliability analytics, incident history, and a development demo playground. [Dashboard startup, metrics, and verification](docs/dashboard.md)
+
 ## Local setup
 
 Use Node.js 22.13 or later, npm, and a running Docker Engine with Docker Compose. Run the following commands from the repository root in PowerShell.
@@ -35,4 +41,4 @@ See the [architecture notes](docs/architecture.md) for the source layout.
 
 The five activities reserved for the Code0 VS Code extension cover MongoDB schema design and indexing, asynchronous monitoring engine development, incident detection and recovery, debugging and refactoring, and automated testing and edge-case validation.
 
-The log currently contains zero verified Code0 activities. The asynchronous monitoring engine is the next handoff, and schema-design evidence is still pending. The AI development log records the milestone, actual prompt, contribution, independent verification, corrections, and outcome for each activity as evidence becomes available. [AI development log](docs/AI_USAGE.md)
+The log currently contains zero verified Code0 activities. Debugging and refactoring is the next handoff. The AI development log records the milestone, actual prompt, contribution, independent verification, corrections, and outcome for each activity as evidence becomes available. [AI development log](docs/AI_USAGE.md)

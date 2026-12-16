@@ -20,6 +20,8 @@ const environmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   MONGODB_URI: z.string().trim().regex(/^mongodb(?:\+srv)?:\/\/[^\s]+$/),
   MONITOR_ALLOWED_URLS: approvedUrlsFromEnv,
+  MONITOR_CONCURRENCY: z.coerce.number().int().min(1).max(100).default(5),
+  MONITOR_POLL_MS: z.coerce.number().int().min(100).max(60_000).default(1000),
 });
 
 export function loadConfig(environment = process.env) {
@@ -34,5 +36,7 @@ export function loadConfig(environment = process.env) {
     port: result.data.PORT,
     mongodbUri: result.data.MONGODB_URI,
     allowedMonitorUrls: result.data.MONITOR_ALLOWED_URLS,
+    monitorConcurrency: result.data.MONITOR_CONCURRENCY,
+    monitorPollMs: result.data.MONITOR_POLL_MS,
   };
 }
