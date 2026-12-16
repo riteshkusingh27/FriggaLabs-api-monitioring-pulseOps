@@ -70,6 +70,10 @@ describe.skipIf(!testUri)('analytics with MongoDB', () => {
     expect(one.data.reliability).toMatchObject({ checks: 22, successfulChecks: 21, p95LatencyMs: 20 });
     expect(one.data.availability).toHaveLength(22);
     expect(one.data.incidents.active).toBe(0);
+    const allFailed = await app.get('/api/monitors/' + paused._id + '/metrics').expect(200);
+    expect(allFailed.body.data.reliability).toEqual({
+      checks: 1, successfulChecks: 0, uptimePercent: 0, averageLatencyMs: null, p95LatencyMs: null,
+    });
     const pendingMetrics = await app.get('/api/monitors/' + pending._id + '/metrics').expect(200);
     expect(pendingMetrics.body.data.status).toBe('PENDING');
     expect(pendingMetrics.body.data.reliability.uptimePercent).toBeNull();

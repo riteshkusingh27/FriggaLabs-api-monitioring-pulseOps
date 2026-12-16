@@ -1,57 +1,73 @@
 # AI-assisted development
 
-Frigga Cloud Labs requires the Code0 VS Code extension for this assessment. The five activities below are reserved for the developer to perform independently in Code0. Pause at each milestone before starting the reserved work and resume after the developer provides the result or confirms the handoff is complete.
+The Frigga Cloud Labs brief calls for three to five genuine development activities in the Code0 VS Code extension. **Zero Code0 activities have verified evidence in this repository.** Five candidate activities are listed below. The developer can complete and document any three to five genuine activities from this list or record another relevant Code0 activity that satisfies the assignment.
 
-No Code0 sessions have been documented. Codex implemented the Phase 1 scaffold, monitor management API, worker, demo API, and dashboard analytics and interface. At the developer's request, Codex also implemented the database models while Code0 was unavailable.
+Codex assisted with the project scaffold, MongoDB models, monitor API, monitoring worker, demo API, incident lifecycle, dashboard analytics and interface, tests, security fixes, and documentation. The verification records describe the tests and browser checks that actually ran. [Test results](TEST_RESULTS.md)
 
-For each activity, enter the prompt as submitted and summarize what Code0 actually contributed. Record independent checks with commands or manual steps, expected and observed results, and any supporting evidence. Describe corrections made after review and the final disposition of the contribution. Leave fields pending until the corresponding evidence is available.
+Use each entry to preserve the exact prompt, the Code0 feature, the original contribution, the checks you ran, and the outcome. Add screenshots that show the relevant extension interaction and avoid exposing credentials. A Codex-assisted activity is tracked under its actual tool attribution.
+
 
 ## 1. MongoDB schema design and indexing
 
-**Code0 evidence pending.** The monitor and health check schemas were implemented in Codex while Code0 was unavailable.
+Codex implemented the initial models while Code0 was unavailable.
 
-- **Actual prompt** — Pending.
+- **Objective** — Review the monitor and health check schemas and the indexes used for scheduling and history reads.
+- **Actual prompt** — Pending user-provided Code0 session evidence.
+- **Code0 feature used** — Pending.
 - **AI contribution** — Pending.
-- **Independent verification** — Pending.
-- **Corrections** — Pending.
+- **Independent verification** — Pending. Record the exact command or manual check and its observed result.
+- **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
+- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
 
 ## 2. Asynchronous monitoring engine development
 
-**Code0 evidence pending.** The scheduler and HTTP check worker were implemented in Codex.
+Codex implemented the scheduler and HTTP check worker.
 
-- **Actual prompt** — Pending.
+- **Objective** — Review due-monitor selection, concurrency, deadlines, and persistence retries.
+- **Actual prompt** — Pending user-provided Code0 session evidence.
+- **Code0 feature used** — Pending.
 - **AI contribution** — Pending.
-- **Independent verification** — Pending.
-- **Corrections** — Pending.
+- **Independent verification** — Pending. Record the exact command or manual check and its observed result.
+- **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
+- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
 
 ## 3. Incident detection and recovery logic
 
-**Code0 evidence pending.** Codex implemented incident opening, deduplication, and automatic resolution.
+Codex implemented incident opening, deduplication, and recovery.
 
-- **Actual prompt** — Pending.
+- **Objective** — Review failure thresholds, duplicate suppression, and event pairing across recovery.
+- **Actual prompt** — Pending user-provided Code0 session evidence.
+- **Code0 feature used** — Pending.
 - **AI contribution** — Pending.
-- **Independent verification** — Pending.
-- **Corrections** — Pending.
+- **Independent verification** — Pending. Record the exact command or manual check and its observed result.
+- **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
+- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
 
 ## 4. Debugging and code refactoring
 
-**Current handoff.** Bring Code0 a reproducible issue or a concrete refactoring target from exercising the worker and incident lifecycle against the demo API.
+The Milestone 6 review includes Codex-assisted fixes and verification.
 
-- **Actual prompt** — Pending.
+- **Objective** — Use Code0 on a reproducible issue or a concrete refactoring target in the monitoring lifecycle.
+- **Actual prompt** — Pending user-provided Code0 session evidence.
+- **Code0 feature used** — Pending.
 - **AI contribution** — Pending.
-- **Independent verification** — Pending.
-- **Corrections** — Pending.
+- **Independent verification** — Pending. Record the exact command or manual check and its observed result.
+- **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
+- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
 
 ## 5. Automated testing and edge-case validation
 
-**Handoff.** Pause after the debugging and refactoring activity, before the final assessment test pass. Use Code0 to develop or review missing automated coverage and verify the selected edge cases independently.
+The current test evidence documents executed tests without attributing them to Code0.
 
-- **Actual prompt** — Pending.
+- **Objective** — Use Code0 to develop or review an edge-case test and independently verify the result.
+- **Actual prompt** — Pending user-provided Code0 session evidence.
+- **Code0 feature used** — Pending.
 - **AI contribution** — Pending.
-- **Independent verification** — Pending.
-- **Corrections** — Pending.
+- **Independent verification** — Pending. Record the exact command or manual check and its observed result.
+- **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
+- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).

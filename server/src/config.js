@@ -7,19 +7,27 @@ const approvedUrlsSchema = z.array(monitorUrlSchema).refine(
   'Use supported public URLs or the fixed local demo health paths.',
 );
 
-const approvedUrlsFromEnv = z.string().transform((value, context) => {
-  try {
-    return JSON.parse(value);
-  } catch {
-    context.addIssue({ code: 'custom', message: 'Use a JSON array of approved URLs.' });
-    return z.NEVER;
-  }
-}).pipe(approvedUrlsSchema).default([]);
+const approvedOriginsSchema = z.array(z.string().trim().refine((value) => {
+  const url = URL.parse(value);
+  return url && (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value;
+}, 'Use an exact HTTP or HTTPS origin without a path.'));
+
+function jsonArrayFromEnv(schema) {
+  return z.string().transform((value, context) => {
+    try {
+      return JSON.parse(value);
+    } catch {
+      context.addIssue({ code: 'custom', message: 'Use a JSON array.' });
+      return z.NEVER;
+    }
+  }).pipe(schema).default([]);
+}
 
 const environmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   MONGODB_URI: z.string().trim().regex(/^mongodb(?:\+srv)?:\/\/[^\s]+$/),
-  MONITOR_ALLOWED_URLS: approvedUrlsFromEnv,
+  MONITOR_ALLOWED_URLS: jsonArrayFromEnv(approvedUrlsSchema),
+  CORS_ALLOWED_ORIGINS: jsonArrayFromEnv(approvedOriginsSchema),
   MONITOR_CONCURRENCY: z.coerce.number().int().min(1).max(100).default(5),
   MONITOR_POLL_MS: z.coerce.number().int().min(100).max(60_000).default(1000),
 });
@@ -36,6 +44,7 @@ export function loadConfig(environment = process.env) {
     port: result.data.PORT,
     mongodbUri: result.data.MONGODB_URI,
     allowedMonitorUrls: result.data.MONITOR_ALLOWED_URLS,
+    allowedOrigins: result.data.CORS_ALLOWED_ORIGINS,
     monitorConcurrency: result.data.MONITOR_CONCURRENCY,
     monitorPollMs: result.data.MONITOR_POLL_MS,
   };

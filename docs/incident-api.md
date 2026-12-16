@@ -43,7 +43,7 @@ Invoke-RestMethod "${api}/monitors/<monitor-id>/checks?success=false&limit=5"
 
 ## Verify
 
-Run `npm.cmd test` for the standard suite. To run the MongoDB integration test, start Docker MongoDB and leave port 4000 available for the test's demo server.
+Run `npm.cmd test` for the standard suite. To run the integration test, start Docker MongoDB. The test starts its own demo server on an ephemeral port.
 
 ```powershell
 $env:PULSEOPS_TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017'

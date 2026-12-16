@@ -9,6 +9,7 @@ import { HealthCheck } from '../src/models/health-check.js';
 import { Monitor } from '../src/models/monitor.js';
 import { monitorCheckStore } from '../src/services/monitor-check-store.js';
 import { createMonitorWorker } from '../src/workers/monitor-worker.js';
+import { createLoopbackProbe } from './fixtures/loopback-probe.js';
 
 const testUri = process.env.PULSEOPS_TEST_MONGODB_URI;
 const demoUrl = 'http://127.0.0.1:4000/health';
@@ -20,15 +21,19 @@ describe.skipIf(!testUri)('incident lifecycle with MongoDB and the demo API', ()
   let demo;
   let demoServer;
   let worker;
+  const newWorker = () => createMonitorWorker({
+    ...workerOptions,
+    probe: createLoopbackProbe(demoServer, workerOptions.allowedMonitorUrls),
+  });
 
   beforeAll(async () => {
     await mongoose.connect(testUri, { dbName, serverSelectionTimeoutMS: 10_000 });
     await Promise.all([Monitor.init(), HealthCheck.init()]);
-    demoServer = createDemoApp({ allowModeChanges: true }).listen(4000, '127.0.0.1');
+    demoServer = createDemoApp({ allowModeChanges: true }).listen(0, '127.0.0.1');
     await once(demoServer, 'listening');
     demo = request(demoServer);
     api = request(createApp({ ...workerOptions, isDatabaseReady: () => true, checkNow: (id) => worker.checkNow(id) }));
-    worker = createMonitorWorker(workerOptions);
+    worker = newWorker();
   }, 60_000);
 
   afterAll(async () => {
@@ -54,6 +59,11 @@ describe.skipIf(!testUri)('incident lifecycle with MongoDB and the demo API', ()
     const check = () => api.post(path + '/check').expect(200, { data: { status: 'checked' } });
     const changeMode = (mode) => demo.post('/mode').send({ mode }).expect(200);
 
+    await api.get(path).expect(200, created);
+    const { body: updated } = await api.patch(path).send({ name: 'Updated incident demo' }).expect(200);
+    const { body: listed } = await api.get('/api/monitors?search=Updated&enabled=true').expect(200);
+    expect(listed.data).toEqual([updated.data]);
+
     const { body: pending } = await api.get(`${path}/checks`).expect(200);
     expect(pending).toEqual({ data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0, status: 'PENDING' } });
     await check();
@@ -76,7 +86,7 @@ describe.skipIf(!testUri)('incident lifecycle with MongoDB and the demo API', ()
     expect(opening).toMatchObject({ status: 'OPEN', durationMs: null, recoveredAt: null });
 
     await worker.stop();
-    worker = createMonitorWorker(workerOptions);
+    worker = newWorker();
     await check();
     const { body: repeated } = await api.get(`${path}/incidents`).expect(200);
     expect(repeated.data).toEqual([opening]);
@@ -117,6 +127,7 @@ describe.skipIf(!testUri)('incident lifecycle with MongoDB and the demo API', ()
     expect(resolvedOnly.data).toEqual([resolved.data]);
 
     await api.delete(path).expect(204);
+    await api.get(path).expect(404);
     const { body: retained } = await api.get(`${path}/incidents`).expect(200);
     expect(retained.meta.total).toBe(2);
     await api.get(`${path}/checks`).expect(200);

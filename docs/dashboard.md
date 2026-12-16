@@ -15,7 +15,7 @@ if (-not (Test-Path client/.env)) { Copy-Item client/.env.example client/.env }
 
 For the demo, include the exact URL `http://127.0.0.1:4000/health` in `MONITOR_ALLOWED_URLS` in `server/.env`. Start `npm.cmd run dev:server`, `npm.cmd run dev:client`, and optionally `npm.cmd run dev:demo` in separate terminals. Open the local address printed by Vite.
 
-The client uses `VITE_API_BASE_URL`, which defaults to `/api`. During development Vite forwards that path to `PULSEOPS_API_PROXY_TARGET`, which defaults to `http://127.0.0.1:3000`. For a deployment with the default settings, serve the SPA and proxy `/api` on the same origin. Configure history fallback for React Router routes.
+The client uses `VITE_API_BASE_URL`, which defaults to `/api`. During development Vite forwards that path to `PULSEOPS_API_PROXY_TARGET`, which defaults to `http://127.0.0.1:3000`. If you change the frontend origin, add its exact HTTP or HTTPS origin to the `CORS_ALLOWED_ORIGINS` JSON array in `server/.env` and restart the backend. For a deployment with the default settings, serve the SPA and proxy `/api` on the same origin. Configure history fallback for React Router routes.
 
 Register the local demo endpoint with a short interval, a timeout below eight seconds, and a failure threshold of one. Then use **Demo Playground** to switch the demo to HTTP 503, timeout, or healthy mode. Wait for a scheduled check or use **Run check** on the monitor. The demo changes the endpoint response. The regular worker records the measurements and incident transitions. The production frontend hides the playground, and the standalone demo's control routes require the development launch command.
 
@@ -37,7 +37,7 @@ Both analytics endpoints accept rolling 24-hour, 7-day, and 30-day windows. Buck
 
 ## Verification
 
-Run `npm.cmd run build` and `npm.cmd test`. To include MongoDB-backed analytics, manual checks, and incident history tests, leave port 4000 free and use the integration fixture.
+Run `npm.cmd run build` and `npm.cmd test`. Use the integration fixture to include MongoDB-backed analytics, manual checks, and incident history tests. It starts its test HTTP endpoints on ephemeral ports.
 
 ```powershell
 $env:PULSEOPS_TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017'

@@ -16,7 +16,7 @@ if (config) {
   await startServer(config);
 }
 
-async function startServer({ port, mongodbUri, allowedMonitorUrls, monitorConcurrency, monitorPollMs }) {
+async function startServer({ port, mongodbUri, allowedMonitorUrls, allowedOrigins, monitorConcurrency, monitorPollMs }) {
   try {
     await connectDatabase(mongodbUri);
   } catch (error) {
@@ -29,7 +29,7 @@ async function startServer({ port, mongodbUri, allowedMonitorUrls, monitorConcur
   const worker = createMonitorWorker({
     allowedMonitorUrls, concurrency: monitorConcurrency, pollMs: monitorPollMs,
   });
-  const httpServer = createApp({ isDatabaseReady, allowedMonitorUrls, checkNow: worker.checkNow })
+  const httpServer = createApp({ isDatabaseReady, allowedMonitorUrls, allowedOrigins, port, checkNow: worker.checkNow })
     .listen(port, '127.0.0.1');
   try {
     await once(httpServer, 'listening');

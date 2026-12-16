@@ -17,7 +17,6 @@ export function HistoryChart({ series, range, metric = 'latency' }) {
       description="Measurements appear after the worker records its next checks." />;
   }
 
-  const onlyOne = series.filter((point) => point[field] != null).length === 1;
   return (
     <div className="chart" aria-label={isUptime ? 'Uptime history chart' : 'Response time history chart'}>
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -42,7 +41,7 @@ export function HistoryChart({ series, range, metric = 'latency' }) {
           />
           <Area dataKey={field} type="monotone" stroke={color} fill={'url(#' + gradient + ')'}
             strokeWidth={2.4} connectNulls={false} isAnimationActive={false}
-            dot={onlyOne ? { r: 4, strokeWidth: 0, fill: color } : false} activeDot={{ r: 5 }} />
+            dot={{ r: 2.5, strokeWidth: 0, fill: color }} activeDot={{ r: 5 }} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

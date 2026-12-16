@@ -10,6 +10,14 @@ export function createDemoApp({ slowResponseMs = 8000, allowModeChanges = false 
   if (allowModeChanges) {
     app.get('/mode', (_request, response) => response.json({ mode }));
     app.post('/mode', express.json({ limit: '1kb' }), (request, response) => {
+      const origin = request.get('Origin');
+      if (origin !== undefined) {
+        const browserUrl = URL.parse(origin);
+        if (!browserUrl || browserUrl.origin !== origin || !['http:', 'https:'].includes(browserUrl.protocol)
+          || !['127.0.0.1', 'localhost'].includes(browserUrl.hostname)) {
+          return response.status(403).json({ error: 'Demo controls require a local browser origin.' });
+        }
+      }
       if (!modes.has(request.body?.mode)) {
         return response.status(400).json({ error: 'Choose healthy, unavailable, or slow.' });
       }

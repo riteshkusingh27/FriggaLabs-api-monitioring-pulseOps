@@ -1,12 +1,27 @@
 # PulseOps
 
-**Service reliability and incident monitoring for the Frigga Cloud Labs technical assessment.**
+**Service reliability and incident monitoring for the Frigga Cloud Labs Software Developer Intern technical assessment.**
 
 PulseOps checks approved HTTP endpoints, records their availability and response times, and opens an incident when a service reaches its configured failure threshold. It resolves the incident on the next successful check. The React dashboard shows current service health, historical reliability, and incident timelines from MongoDB.
 
-[Run locally](#run-locally) · [Try the outage demo](#demonstrate-an-outage-and-recovery) · [API and metrics](#api-and-reliability-metrics)
+## Contents
 
-![PulseOps overview with live demo monitor counts, a response-time chart, uptime, and incident metrics](docs/screenshots/dashboard-overview.png)
+- [Problem and features](#the-problem)
+- [Architecture](#architecture)
+- [Technology stack and project layout](#technology-stack-and-project-layout)
+- [Run locally](#run-locally)
+- [Outage and recovery demo](#demonstrate-an-outage-and-recovery)
+- [API and reliability metrics](#api-and-reliability-metrics)
+- [Tests and build](#test-and-build)
+- [AI-assisted development](#ai-assisted-development)
+- [Known limitations and submission status](#known-limitations-and-submission-status)
+- [Author](#author)
+
+![PulseOps overview with live demo monitor counts, a response-time chart, uptime, and incident metrics](docs/screenshots/application/dashboard-overview.png)
+
+## The problem
+
+When a service begins returning errors or responding slowly, a developer needs to know whether failures are isolated, when an outage started, and when it recovered. PulseOps captures these events automatically and keeps the observations available for follow-up.
 
 ## What you can do
 
@@ -15,7 +30,7 @@ PulseOps checks approved HTTP endpoints, records their availability and response
 - Review uptime, average and P95 latency, and availability history over 24-hour, 7-day, or 30-day windows. Inspect recent checks and incident history for each service.
 - Use the local Demo Playground to produce an HTTP 503 or a timeout and watch the worker record the outage and recovery.
 
-![PulseOps monitor details showing endpoint settings, availability history, latency, and recent checks](docs/screenshots/monitor-details.png)
+![PulseOps monitor details showing endpoint settings, availability history, latency, and recent checks](docs/screenshots/application/monitor-details.png)
 
 The screenshots show the running dashboard with data collected from the local demo API.
 
@@ -32,10 +47,14 @@ flowchart LR
 
 The backend is a Node.js modular monolith. Express serves the API and starts one background worker, which keeps checking endpoints while the browser is closed. Scheduled and manual checks share a concurrency limit and a per-monitor lock. The worker validates approved URLs and connection addresses and disables automatic redirects. Incident history is reconstructed from opening and recovery events in the health check collection.
 
+[Architecture details](docs/ARCHITECTURE.md) · [Lifecycle and database diagrams](docs/diagrams/README.md) · [Database design](docs/DATABASE_DESIGN.md)
+
+## Technology stack and project layout
+
 | Path | Responsibility |
 | --- | --- |
 | `client/` | React, Vite, Tailwind CSS, React Router, TanStack Query, and Recharts |
-| `server/` | Express, Zod validation, Mongoose models, monitoring worker, and tests |
+| `server/` | Node.js, Express, Zod validation, Mongoose, Undici monitoring worker, Vitest, and Supertest |
 | `demo-api/` | Local Express service with healthy, unavailable, and slow response modes |
 | `docs/` | Architecture, API references, verification instructions, and AI development log |
 | `compose.yaml` | MongoDB 8 with a named volume and a loopback port binding |
@@ -57,6 +76,7 @@ if (-not (Test-Path client/.env)) { Copy-Item client/.env.example client/.env }
 | `server/.env` · `PORT` | `3000` | Local Express API port |
 | `server/.env` · `MONGODB_URI` | `mongodb://127.0.0.1:27017/pulseops` | Database connection |
 | `server/.env` · `MONITOR_ALLOWED_URLS` | `[]` | JSON array of exact URLs that can be monitored |
+| `server/.env` · `CORS_ALLOWED_ORIGINS` | `[]` | Additional approved browser origins as a JSON array |
 | `server/.env` · `MONITOR_CONCURRENCY` | `5` | Maximum simultaneous monitoring jobs |
 | `server/.env` · `MONITOR_POLL_MS` | `1000` | Worker polling interval in milliseconds |
 | `client/.env` · `VITE_API_BASE_URL` | `/api` | API path used by the dashboard |
@@ -100,7 +120,7 @@ Open a separate terminal for each command and run it from the repository root.
 | React dashboard | `npm.cmd run dev:client` | [PulseOps dashboard](http://127.0.0.1:5173/) |
 | Optional demo API | `npm.cmd run dev:demo` | [Demo endpoint](http://127.0.0.1:4000/health) |
 
-The API health check returns `{"status":"ok"}` when MongoDB is connected. Use the URL printed by Vite if it selects a different frontend port.
+The API health check returns `{"status":"ok"}` when MongoDB is connected. The API accepts the local development frontend on port 5173 by default. If Vite selects a different port, add its printed origin to `CORS_ALLOWED_ORIGINS` and restart the API. For example, use `CORS_ALLOWED_ORIGINS='["http://127.0.0.1:5174"]'`.
 
 ## Demonstrate an outage and recovery
 
@@ -110,6 +130,8 @@ The API health check returns `{"status":"ok"}` when MongoDB is connected. Use th
 4. Select **Healthy**. The next successful check returns the monitor to **Operational** and resolves the same incident, including its duration.
 
 The local demo also serves `/health/01` through `/health/49`. Each URL requires an explicit allowlist entry. All demo paths share one mode. [Demo API modes and controls](demo-api/README.md)
+
+[Full demo and incident verification commands](docs/DEMO_GUIDE.md)
 
 ## API and reliability metrics
 
@@ -124,6 +146,8 @@ The local demo also serves `/health/01` through `/health/49`. Each URL requires 
 
 Uptime is successful checks divided by all recorded checks in the selected window. Average latency and P95 use successful checks, and P95 is the exact nearest-rank percentile. Mean time to resolve uses incident durations for recoveries recorded in the window. Unavailable metrics are returned as `null`. [Analytics contract](docs/dashboard.md)
 
+[Complete API reference and response examples](docs/API_REFERENCE.md)
+
 ## Test and build
 
 ```powershell
@@ -131,7 +155,7 @@ npm.cmd test
 npm.cmd run build
 ```
 
-To include the MongoDB-backed integration tests, start MongoDB and leave port `4000` free for the test fixture. The fixture uses temporary databases.
+To include the MongoDB-backed integration tests, start MongoDB. The fixtures use temporary databases and dynamically allocated HTTP ports.
 
 ```powershell
 $env:PULSEOPS_TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017'
@@ -139,13 +163,16 @@ npm.cmd exec --workspace server -- vitest run --testTimeout=15000 --maxWorkers=2
 Remove-Item Env:PULSEOPS_TEST_MONGODB_URI
 ```
 
-## Assignment documentation
+The submission run passed **83 tests across 11 files** with MongoDB integration enabled. The **Vite production build passed**. [Test results and captured output](docs/TEST_RESULTS.md)
 
-- [Architecture](docs/architecture.md)
-- [Monitor management API](docs/monitor-api.md)
-- [Monitoring engine](docs/monitoring-engine.md)
-- [Incident detection and history](docs/incident-api.md)
-- [Dashboard and analytics](docs/dashboard.md)
-- [AI development and Code0 evidence](docs/AI_USAGE.md)
+## AI-assisted development
 
-**Code0 evidence status** is pending. The AI development log records the Codex-assisted implementation and the activities reserved for the assignment's Code0 requirements.
+Codex assisted with implementation, debugging, tests, and documentation. **Zero Code0 activities have verified evidence in this repository.** The evidence log lists five candidate activities with placeholders for actual prompts, contributions, verification, and screenshots. The assignment still requires three to five genuine Code0 activities. [AI development and Code0 evidence](docs/AI_USAGE.md)
+
+## Known limitations and submission status
+
+PulseOps is designed for trusted local evaluation with one monitoring worker per database. Uptime represents observed checks. History is retained, and unpersisted measurements can be lost if the process exits. [Known limitations](docs/KNOWN_LIMITATIONS.md) · [Design decisions](docs/DESIGN_DECISIONS.md) · [Submission audit](docs/SUBMISSION_AUDIT.md)
+
+## Author
+
+Ritesh Kumar Singh
