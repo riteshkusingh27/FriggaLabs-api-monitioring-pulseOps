@@ -18,7 +18,7 @@ Codex implemented the initial models while Code0 was unavailable.
 - **Independent verification** — Pending. Record the exact command or manual check and its observed result.
 - **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
-- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
+- **Supporting screenshots** — Pending. Save the relevant capture under `docs/screenshots/code0/` and link it here.
 
 ## 2. Asynchronous monitoring engine development
 
@@ -31,7 +31,7 @@ Codex implemented the scheduler and HTTP check worker.
 - **Independent verification** — Pending. Record the exact command or manual check and its observed result.
 - **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
-- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
+- **Supporting screenshots** — Pending. Save the relevant capture under `docs/screenshots/code0/` and link it here.
 
 ## 3. Incident detection and recovery logic
 
@@ -44,7 +44,7 @@ Codex implemented incident opening, deduplication, and recovery.
 - **Independent verification** — Pending. Record the exact command or manual check and its observed result.
 - **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
-- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
+- **Supporting screenshots** — Pending. Save the relevant capture under `docs/screenshots/code0/` and link it here.
 
 ## 4. Debugging and code refactoring
 
@@ -57,7 +57,7 @@ The Milestone 6 review includes Codex-assisted fixes and verification.
 - **Independent verification** — Pending. Record the exact command or manual check and its observed result.
 - **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
-- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
+- **Supporting screenshots** — Pending. Save the relevant capture under `docs/screenshots/code0/` and link it here.
 
 ## 5. Automated testing and edge-case validation
 
@@ -70,4 +70,8 @@ The current test evidence documents executed tests without attributing them to C
 - **Independent verification** — Pending. Record the exact command or manual check and its observed result.
 - **Changes implemented** — Pending. Record the accepted changes and any corrections.
 - **Final outcome** — Pending.
-- **Supporting screenshots** — Pending. Link the relevant capture from [Code0 evidence](screenshots/code0/README.md).
+- **Supporting screenshots** — Pending. Save the relevant capture under `docs/screenshots/code0/` and link it here.
+
+## Reserved follow-up work
+
+The two proposed changes to active-incident totals and URL replacement are reserved for genuine Code0 assistance. Use the affected source locations, trade-offs, and regression cases as the starting point for those activities. [Engineering investigation](TEST_RESULTS.md#engineering-investigation)

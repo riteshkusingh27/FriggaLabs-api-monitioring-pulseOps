@@ -32,6 +32,10 @@ Invoke-RestMethod -Method Post -Uri "$demo/mode" -ContentType 'application/json'
 Invoke-RestMethod "$demo/health"
 ```
 
+## Frontend proxy and deployment settings
+
+The client uses `VITE_API_BASE_URL`, which defaults to `/api`. During development Vite forwards that path to `PULSEOPS_API_PROXY_TARGET`, which defaults to `http://127.0.0.1:3000`. If you change the frontend origin, add its exact HTTP or HTTPS origin to the `CORS_ALLOWED_ORIGINS` JSON array in `server/.env` and restart the backend. For a deployment with the default settings, serve the SPA and proxy `/api` on the same origin. Configure history fallback for React Router routes.
+
 ## Register a monitor and confirm a successful scheduled check
 
 Choose one registration method. In the dashboard, open **Monitors** and register the loopback endpoint with a five-second interval, 1,500 ms timeout, and threshold of three. For the terminal walkthrough, the following request creates the monitor and saves its ID.
@@ -80,6 +84,10 @@ Invoke-RestMethod "$monitorUrl/metrics?range=24h"
 ```
 
 The incident becomes `RESOLVED` with `recoveredAt`, `recoveryCheckId`, and `durationMs`. The latest check returns to `UP` with a zero failure streak. On the dashboard, review the availability bars beside the successful response-time buckets. To exercise a timeout separately, select **Timeout**. The demo delays for eight seconds and the 1,500 ms timeout causes a failed observation without an HTTP status code. Return the demo to **Healthy** after the check.
+
+## Demo paths and mode
+
+The service starts in healthy mode. The demo development command enables switching via the dashboard or the standalone mode endpoint. The ordinary start command keeps mode controls disabled. The base health endpoint and paths /health/01 through /health/49 share one mode. Each URL requires separate approval in the server allowlist. [Demo API contract](API_REFERENCE.md#standalone-demo-api)
 
 ## Run automated verification
 
